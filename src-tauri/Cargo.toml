@@ -2,6 +2,7 @@
 name = "danscan"
 version = "0.1.0"
 description = "Cross-platform LAN scanner"
+license = "MIT"
 edition = "2021"
 default-run = "danscan"
 

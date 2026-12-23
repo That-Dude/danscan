@@ -90,3 +90,7 @@ missed it.
   from the IEEE through [oui-data](https://github.com/silverwind/oui-data).
 
 Only scan networks you own or have permission to scan.
+
+## Licence
+
+[MIT](LICENSE)
