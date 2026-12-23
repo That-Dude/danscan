@@ -81,9 +81,10 @@ jobs:
         shell: bash
         run: |
           mkdir out
+          # Only DanScan's own files: packaging tools are left there as well.
           find src-tauri/target -path '*/release/bundle/*' -type f \
-            \( -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' -o -name '*-setup.exe' \) \
-            -exec cp {} out/ \;
+            \( -name 'DanScan_*.dmg' -o -name 'DanScan_*.deb' -o -name 'DanScan_*.AppImage' \
+            -o -name 'DanScan_*-setup.exe' \) -exec cp {} out/ \;
           ls -l out
       - uses: actions/upload-artifact@v4
         with:
@@ -98,6 +99,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: files
@@ -109,5 +111,6 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           cd files
+          cp ../LICENSE ../src-tauri/resources/oui-data.LICENSE .
           sha256sum * > SHA256SUMS.txt
           gh release create "$TAG" * --draft --verify-tag --title "DanScan ${TAG#v}" --generate-notes
