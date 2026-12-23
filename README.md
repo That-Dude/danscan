@@ -93,4 +93,6 @@ Only scan networks you own or have permission to scan.
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). The manufacturer list is from
+[oui-data](https://github.com/silverwind/oui-data), under its
+[BSD 2-Clause licence](src-tauri/resources/oui-data.LICENSE).
