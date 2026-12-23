@@ -20,17 +20,18 @@ administrator rights to scan.
 
 ## Install
 
-Build it from source, as described below. Nothing is signed with a paid developer
-certificate, so an app copied from another computer triggers a warning the first time.
+Download the file for your system from the
+[latest release](https://github.com/That-Dude/danscan/releases/latest).
 
-| System | Result of a build | Notes |
+| System | File | First start |
 | --- | --- | --- |
-| macOS | `DanScan.app`, `.dmg` | Allow **Local Network** access when asked |
-| Linux | `.deb`, or `scripts/install-linux.sh` for one user | Needs WebKitGTK 4.1 |
-| Windows 10/11 | `DanScan_x64-setup.exe` | Allow DanScan in the firewall if asked |
+| macOS (Apple silicon and Intel) | `.dmg` | Drag DanScan to Applications and open it. When macOS blocks it, go to System Settings › Privacy & Security and choose **Open Anyway**. Allow **Local Network** access when asked. |
+| Windows 10/11 (64-bit) | `-setup.exe` | If Windows warns about an unknown publisher, choose **More info**, then **Run anyway**. |
+| Ubuntu 22.04+, Debian 12+ (64-bit) | `.deb` | `sudo apt install ./DanScan_*_amd64.deb` |
+| Other Linux (64-bit) | `.AppImage` | Make it executable (`chmod +x`), then run it. |
 
-The **Windows** workflow in the Actions tab builds the Windows installer, for those
-without a Windows PC. Download it from the finished run.
+The warnings appear because the apps are not signed with a paid developer certificate.
+`SHA256SUMS.txt` in each release lists the checksums of the files.
 
 ## Build
 
@@ -41,12 +42,20 @@ You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) 22 or later, a
     npm run tauri dev        # run it
     npm run tauri build      # make an installer, in src-tauri/target/release/bundle
 
+On Linux, `scripts/install-linux.sh` then installs that build for the current user.
+
 Tests, and a scan in the terminal:
 
     npm test
     cd src-tauri
     cargo test
     cargo run --example scan [interface] [from] [to]
+
+### Making a release
+
+Set the new version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and
+`package.json`, commit, and push a matching tag such as `v0.2.0`. GitHub tests and builds
+DanScan for all systems and prepares a draft release to check and publish.
 
 ## How it works
 

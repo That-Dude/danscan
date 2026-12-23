@@ -120,11 +120,11 @@ mod tests {
         packet.extend(NBSTAT);
         packet.extend([0, 1, 0, 0, 0, 0, 0, 55]);
         packet.push(3);
-        for (name, suffix, flags) in [("HA", 0, 4), ("HA", 0x20, 4), ("XP11", 0, 0x84)] {
+        for (name, suffix, flags) in [("HA", 0, 4), ("HA", 0x20, 4), ("WORKGROUP", 0, 0x84)] {
             packet.extend(format!("{name:<15}").bytes());
             packet.extend([suffix, flags, 0]);
         }
-        let expected = Names { name: "HA".into(), domain: Some("XP11".into()) };
+        let expected = Names { name: "HA".into(), domain: Some("WORKGROUP".into()) };
         assert_eq!(parse(&packet), Some(expected));
         for cut in 0..packet.len() {
             parse(&packet[..cut]);
