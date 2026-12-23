@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --color-chrome: #1d232c;
+  --color-row: #1f252f;
+  --color-row-alt: #2a313c;
+  --color-line: #39414d;
+  --color-control: #333a47;
+  --color-dialog: #20212f;
+  --color-ink: #eef1f5;
+  --color-dim: #9aa3b0;
+  --color-accent: #cc6202;
+  --color-accent-bright: #f98316;
+  --color-online: #30d158;
+  --color-silent: #ffd60a;
+  --color-offline: #6b7480;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+:root {
+  color-scheme: dark;
+  accent-color: var(--color-accent-bright);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  background: var(--color-row);
+  color: var(--color-ink);
+  font: 12px/1.4 var(--font-sans);
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+.selectable {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 1px;
+}
+
+/* The native modal already makes the page inert; these stop scroll chaining. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(0 0 0 / 45%);
+}
