@@ -8,7 +8,11 @@ use std::{
     time::{Duration, Instant},
 };
 
-use tokio::task::spawn_blocking;
+use tokio::{
+    sync::Mutex,
+    task::spawn_blocking,
+    time::{interval, Interval},
+};
 use windows_sys::Win32::{
     Foundation::{HANDLE, INVALID_HANDLE_VALUE},
     NetworkManagement::IpHelper::{
@@ -20,6 +24,10 @@ use windows_sys::Win32::{
 
 /// The first attempt usually pays for ARP resolution, so allow a second one.
 const ATTEMPTS: [u32; 2] = [500, 900];
+/// Pause between addresses. Windows broadcasts an ARP request for each one it
+/// does not know yet, and some network switches ignore those that come in a
+/// burst, so they were missing from a first scan. At 15 ms some still were.
+const SPACING: Duration = Duration::from_millis(20);
 const PAYLOAD: [u8; 8] = *b"danscan!";
 
 /// Room for a few replies, aligned for the structures Windows writes there.
@@ -45,6 +53,7 @@ impl Drop for Icmp {
 
 pub struct Pinger {
     own_ip: Ipv4Addr,
+    pace: Mutex<Interval>,
 }
 
 impl Pinger {
@@ -52,10 +61,11 @@ impl Pinger {
         // Report a missing ICMP service now, not once per address.
         // SAFETY: takes no arguments.
         Icmp::new(unsafe { IcmpCreateFile() })?;
-        Ok(Self { own_ip })
+        Ok(Self { own_ip, pace: Mutex::new(interval(SPACING)) })
     }
 
     pub async fn ping(&self, ip: Ipv4Addr) -> Option<Duration> {
+        self.pace.lock().await.tick().await;
         let own_ip = self.own_ip;
         // The call blocks, so each ping runs on a thread of Tokio's pool.
         let attempts = move || ATTEMPTS.into_iter().find_map(|wait| ping_once(own_ip, ip, wait));
@@ -140,6 +150,16 @@ pub fn ping_ipv6_neighbours(interface_index: u32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn spaces_out_pings() {
+        let pinger = Pinger::new(0, Ipv4Addr::LOCALHOST).unwrap();
+        let started = Instant::now();
+        for _ in 0..11 {
+            pinger.ping(Ipv4Addr::LOCALHOST).await;
+        }
+        assert!(started.elapsed() >= SPACING * 9);
+    }
 
     #[tokio::test]
     async fn pings_this_machine() {

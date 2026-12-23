@@ -26,7 +26,9 @@ use futures::{stream, StreamExt};
 use serde::Serialize;
 use tokio::{sync::mpsc, time::sleep};
 
-use crate::{interfaces, net, vendor};
+#[cfg(unix)]
+use crate::net;
+use crate::{interfaces, vendor};
 
 const PING_CONCURRENCY: usize = 128;
 const LOOKUP_CONCURRENCY: usize = 48;
